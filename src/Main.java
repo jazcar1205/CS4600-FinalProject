@@ -1,15 +1,22 @@
 //TIP To <b>Run</b> code, press <shortcut actionId="Run"/> or
 // click the <icon src="AllIcons.Actions.Execute"/> icon in the gutter.
 public class Main {
-    public static void main(String[] args) {
-        //TIP Press <shortcut actionId="ShowIntentionActions"/> with your caret at the highlighted text
-        // to see how IntelliJ IDEA suggests fixing it.
-        System.out.printf("Hello and welcome!");
+    public static void main(String[] args) throws Exception {
+        Sender sender = new Sender();
+        Receiver receiver = new Receiver();
 
-        for (int i = 1; i <= 5; i++) {
-            //TIP Press <shortcut actionId="Debug"/> to start debugging your code. We have set one <icon src="AllIcons.Debugger.Db_set_breakpoint"/> breakpoint
-            // for you, but you can always add more by pressing <shortcut actionId="ToggleLineBreakpoint"/>.
-            System.out.println("i = " + i);
-        }
+        System.out.println("First things first.. Lets make these keys...");
+        sender.getRSAKeyPair();
+        receiver.getRSAKeyPair();
+
+        // Run Sender
+        System.out.println("Sender Starting!");
+        System.out.println("_____________________________________");
+        sender.send();
+
+        // Run Receiver
+        System.out.println("Reciever's Turn!");
+        System.out.println("_____________________________________");
+        receiver.receive();
     }
 }
