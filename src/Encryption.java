@@ -53,7 +53,7 @@ public class Encryption {
 
         return cipherAES.doFinal(mes.getBytes(StandardCharsets.UTF_8));
     }
-  public static String decryptAES(byte[] enMes, SecretKey secKey, byte[] iv) throws Exception{
+    public static String decryptAES(byte[] enMes, SecretKey secKey, byte[] iv) throws Exception{
       Cipher cipherAES = Cipher.getInstance("AES/CBC/PKCS5Padding");
       IvParameterSpec ivSpec = new IvParameterSpec(iv);
       cipherAES.init(Cipher.DECRYPT_MODE, secKey, ivSpec);
@@ -63,7 +63,5 @@ public class Encryption {
     }
 
     // MAC
-    // Generate MAC
-    // Verify MAC
 
 }

@@ -44,7 +44,7 @@ public class Receiver {
 
     public void getPrivateKey() throws Exception {
 
-        System.out.println("Getting my private Key..... ");
+        System.out.println("Getting private ey..... ");
 
         byte[] keyBytes = Files.readAllBytes(
                 Path.of("receiver_private.key")
@@ -61,21 +61,14 @@ public class Receiver {
 
     // get transmitted_Data and separate
     public boolean getTransmittedData() throws Exception  {
-        System.out.println("Time to get the Data...\n thats a lot..\n Lets see whats here");
-        Thread.sleep(3000);
-        System.out.println("We have a encrypted message ");
-        Thread.sleep(3000);
-        System.out.println("... a  encrypted AES key");
-        Thread.sleep(3000);
-        System.out.println("... oooo my favorite.. a MAC ");
-
+        System.out.println("Time to get the Data.... Lets see whats here");
+        System.out.println("We have a encrypted message... a  encrypted AES key.. and... a MAC ");
         return true;
     }
 
     // authenticate
     public boolean authenticate() throws Exception {
         System.out.println("Time to Authenticate.. ");
-
         System.out.println("YAY Authenticated.. Next step ");
         return true;
 

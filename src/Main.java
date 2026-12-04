@@ -15,7 +15,7 @@ public class Main {
         sender.send();
 
         // Run Receiver
-        System.out.println("Reciever's Turn!");
+        System.out.println("Receiver's Turn!");
         System.out.println("_____________________________________");
         receiver.receive();
     }

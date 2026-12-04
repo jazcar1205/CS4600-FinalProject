@@ -51,7 +51,7 @@ public class Sender {
 
         publicKey = keyFactory.generatePublic(new X509EncodedKeySpec(keyBytes));
 
-        System.out.println("Receiver's Public Key Obtained...Hehehehe.. ");
+        System.out.println("Receiver's Public Key Obtained...");
     }
 
     // read message
@@ -87,7 +87,9 @@ public class Sender {
 
     // Combine encrypted AES key, message and MAC; Send/Save
     public void combineData() throws Exception {
-        System.out.println(" SO much space..... \n Oooo lets add the encrypted AES key ...\n there is still space... let do the MAC now \n... I think the encrypted message fits...\n .. \n It fit... \n .. Barely  ");
+        System.out.println(" Encrypted AES key + MAC + the ecrypted message ");
+
+        //write to data-transmitted
     }
 
     public void send() throws Exception {
