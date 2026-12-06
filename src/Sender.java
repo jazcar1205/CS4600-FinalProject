@@ -1,102 +1,171 @@
-import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.nio.file.Paths;
+import java.security.KeyFactory;
+import java.security.KeyPair;
+import java.security.PrivateKey;
+import java.security.PublicKey;
+import java.security.spec.X509EncodedKeySpec;
+import java.util.Base64;
 
 import javax.crypto.SecretKey;
 
-import java.security.PublicKey;
-import java.security.PrivateKey;
-import java.security.KeyPair;
-import java.security.spec.X509EncodedKeySpec;
-import java.security.KeyFactory;
-
 public class Sender {
-    PublicKey publicKey;
-    PrivateKey privateKey;
-    KeyPair senderKeyPair;
 
-    String mes;
+    private PublicKey publicKey;
+    private PrivateKey privateKey;
+    private KeyPair senderKeyPair;
 
-    SecretKey aesKey;
+    private String message;
+    private SecretKey aesKey;
 
-    byte[] enMes;
-    byte[] enAesKey;
-    byte[] MAC;
-    byte[] payload;
-    byte[] iv = new byte[16];
+    private byte[] encryptedMessage;
+    private byte[] encryptedAESKey;
+    private byte[] mac;
 
-    // get private key
+    private byte[] iv = new byte[16];
+
+    // Generate and save the sender's RSA key pair
     public void getRSAKeyPair() throws Exception {
-        System.out.println("First creating Sender's key pair...");
+        System.out.println(
+                "First creating Sender's key pair..."
+        );
+
         senderKeyPair = Encryption.generateKeyPair();
 
-        System.out.println("Sender's Key Pair Created... Now saving Key pair");
+        System.out.println(
+                "Sender's Key Pair Created... Now saving Key pair"
+        );
 
-        Files.write(Paths.get("sender_public.key"), senderKeyPair.getPublic().getEncoded());
+        Files.write(
+                Paths.get("sender_public.key"),
+                senderKeyPair.getPublic().getEncoded()
+        );
 
-        // Save private key
         privateKey = senderKeyPair.getPrivate();
-        Files.write(Paths.get("sender_private.key"), senderKeyPair.getPrivate().getEncoded());
 
-        System.out.println("Sender's Key Pair Saved...");
+        Files.write(
+                Paths.get("sender_private.key"),
+                privateKey.getEncoded()
+        );
+
+        System.out.println(
+                "Sender's Key Pair Saved..."
+        );
     }
 
-    // read public key
+    // Read the receiver's public RSA key
     public void getPublicKey() throws Exception {
-        System.out.println("Getting Receiver's Public Key..... ");
-        byte[] keyBytes = Files.readAllBytes(Path.of("receiver_public.key"));
+        System.out.println(
+                "Getting Receiver's Public Key..."
+        );
 
-        KeyFactory keyFactory = KeyFactory.getInstance("RSA");
+        byte[] keyBytes = Files.readAllBytes(
+                Path.of("receiver_public.key")
+        );
 
-        publicKey = keyFactory.generatePublic(new X509EncodedKeySpec(keyBytes));
+        KeyFactory keyFactory =
+                KeyFactory.getInstance("RSA");
 
-        System.out.println("Receiver's Public Key Obtained...");
+        publicKey = keyFactory.generatePublic(
+                new X509EncodedKeySpec(keyBytes)
+        );
+
+        System.out.println(
+                "Receiver's Public Key Obtained..."
+        );
     }
 
-    // read message
-    public void getMessage() throws IOException{
-        System.out.println("Getting Message..... ");
-            mes = Files.readString(Path.of("message.txt"));
-        System.out.print("Message Obtained:");
-        System.out.println(mes);
+    // Read the plaintext message from message.txt
+    public void getMessage() throws Exception {
+        System.out.println(
+                "Getting Message..."
+        );
+
+        message = Files.readString(
+                Path.of("message.txt")
+        );
+
+        System.out.println(
+                "Message Obtained: " + message
+        );
     }
 
-    // get AES Key
+    // Generate the AES encryption key
     public void getAESKey() throws Exception {
-        System.out.println("Generating  AES Key ");
+        System.out.println(
+                "Generating AES Key..."
+        );
+
         aesKey = Encryption.generateAESKey();
     }
 
-    // Encrypt message using AES
+    // Encrypt the message using AES
     public void encryptMessage() throws Exception {
-        System.out.println("Encrypting Message");
-        enMes = Encryption.encryptAES(mes, aesKey, iv);
+        System.out.println(
+                "Encrypting Message..."
+        );
+
+        encryptedMessage = Encryption.encryptAES(
+                message,
+                aesKey,
+                iv
+        );
     }
 
-    // Encrypt AES key using RSA
+    // Encrypt the AES key using the receiver's RSA public key
     public void encryptAESKey() throws Exception {
-        System.out.println("Encrypting AES Key");
-        enAesKey = Encryption.encryptRSA(aesKey, publicKey);
+        System.out.println(
+                "Encrypting AES Key..."
+        );
+
+        encryptedAESKey = Encryption.encryptRSA(
+                aesKey,
+                publicKey
+        );
     }
 
-    // Generate MAC
+    // Generate the MAC
     public void genMAC() throws Exception {
-        System.out.println("Time to get the MAC.. ");
+        System.out.println(
+                "Generating MAC..."
+        );
+
+        mac = Encryption.generateHMAC(
+                iv,
+                encryptedAESKey,
+                encryptedMessage,
+                aesKey
+        );
     }
 
-    // Combine encrypted AES key, message and MAC; Send/Save
+    // Save all transmitted data into one file
     public void combineData() throws Exception {
-        System.out.println(" Encrypted AES key + MAC + the ecrypted message ");
+        System.out.println(
+                "Saving data to Transmitted_Data..."
+        );
 
-        //write to data-transmitted
+        String transmittedData =
+                Base64.getEncoder().encodeToString(iv) + "\n"
+                + Base64.getEncoder().encodeToString(encryptedAESKey) + "\n"
+                + Base64.getEncoder().encodeToString(encryptedMessage) + "\n"
+                + Base64.getEncoder().encodeToString(mac) + "\n";
+
+        Files.writeString(
+                Path.of("Transmitted_Data"),
+                transmittedData
+        );
+
+        System.out.println(
+                "Transmitted_Data created."
+        );
     }
 
+    // Complete sender process
     public void send() throws Exception {
         getPublicKey();
         getMessage();
         getAESKey();
-        System.out.println("Encryption Time...Hehehehe.. ");
         encryptMessage();
         encryptAESKey();
         genMAC();

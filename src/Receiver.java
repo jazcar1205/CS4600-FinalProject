@@ -1,103 +1,197 @@
-//receiver.java
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.nio.file.Paths;
+import java.security.KeyFactory;
+import java.security.KeyPair;
+import java.security.MessageDigest;
+import java.security.PrivateKey;
+import java.security.spec.PKCS8EncodedKeySpec;
+import java.util.Base64;
+import java.util.List;
 
 import javax.crypto.SecretKey;
 
-import java.security.KeyPair;
-import java.security.PrivateKey;
-import java.security.KeyFactory;
-import java.security.spec.PKCS8EncodedKeySpec;
-
 public class Receiver {
 
-    // Variables:
-    PrivateKey privateKey;
+    private PrivateKey privateKey;
 
-    byte[] payload;
+    private byte[] iv;
+    private byte[] encryptedMessage;
+    private byte[] encryptedAESKey;
+    private byte[] receivedMAC;
 
-    byte[] enMes;
-    byte[] enAesKey;
-    byte[] iv;
-    byte[] MAC;
+    private SecretKey decryptedAESKey;
+    private String decryptedMessage;
 
-    SecretKey deAesKey;
-
-    String deMes;
-
-    // get private key
+    // Generate and save the receiver's RSA key pair
     public void getRSAKeyPair() throws Exception {
-        System.out.println("First creating Receiver's key pair...");
-        KeyPair keyPair = Encryption.generateKeyPair();
+        System.out.println(
+                "First creating Receiver's key pair..."
+        );
 
-        System.out.println("Receiver's Key Pair Created... Now saving Key pair");
-        Files.write(Paths.get("receiver_public.key"), keyPair.getPublic().getEncoded());
+        KeyPair keyPair =
+                Encryption.generateKeyPair();
 
-        // Save private key
+        System.out.println(
+                "Receiver's Key Pair Created... Now saving Key pair"
+        );
+
+        Files.write(
+                Paths.get("receiver_public.key"),
+                keyPair.getPublic().getEncoded()
+        );
+
         privateKey = keyPair.getPrivate();
-        Files.write(Paths.get("receiver_private.key"), keyPair.getPrivate().getEncoded());
 
-        System.out.println("Receiver's Key Pair Saved...");
+        Files.write(
+                Paths.get("receiver_private.key"),
+                privateKey.getEncoded()
+        );
 
+        System.out.println(
+                "Receiver's Key Pair Saved..."
+        );
     }
 
+    // Read the receiver's private RSA key
     public void getPrivateKey() throws Exception {
-
-        System.out.println("Getting private ey..... ");
+        System.out.println(
+                "Getting Receiver's Private Key..."
+        );
 
         byte[] keyBytes = Files.readAllBytes(
                 Path.of("receiver_private.key")
         );
 
-        KeyFactory keyFactory = KeyFactory.getInstance("RSA");
+        KeyFactory keyFactory =
+                KeyFactory.getInstance("RSA");
 
         privateKey = keyFactory.generatePrivate(
                 new PKCS8EncodedKeySpec(keyBytes)
         );
 
-        System.out.println("Private Key Obtained! YAY!  ");
+        System.out.println(
+                "Private Key Obtained!"
+        );
     }
 
-    // get transmitted_Data and separate
-    public boolean getTransmittedData() throws Exception  {
-        System.out.println("Time to get the Data.... Lets see whats here");
-        System.out.println("We have a encrypted message... a  encrypted AES key.. and... a MAC ");
-        return true;
-    }
+    // Read and separate the transmitted data
+    public boolean getTransmittedData() throws Exception {
+        System.out.println(
+                "Reading Transmitted_Data..."
+        );
 
-    // authenticate
-    public boolean authenticate() throws Exception {
-        System.out.println("Time to Authenticate.. ");
-        System.out.println("YAY Authenticated.. Next step ");
-        return true;
+        List<String> lines = Files.readAllLines(
+                Path.of("Transmitted_Data")
+        );
 
-    }
-
-    // get AES key using RSA
-    public void decryptAESKey() throws Exception {
-        System.out.println("Decrypting the AES Key");
-        deAesKey = Encryption.decryptRSA(enAesKey, privateKey);
-    }
-    // get message using AES
-    public void decryptMessage() throws Exception {
-        System.out.println("Decrypting the message");
-        deMes = Encryption.decryptAES(enMes, deAesKey, iv);
-        Files.writeString(Path.of("recieved_message.txt"), deMes);
-    }
-
-
-    public void receive() throws Exception {
-        getPrivateKey();
-        if (getTransmittedData()){
-            decryptAESKey();
-            decryptMessage();
-            System.out.println("Message was authenticated and decrypted!");
-        } else {
-            System.out.print(" Message not authenticated");
+        if (lines.size() < 4) {
+            return false;
         }
 
+        iv = Base64.getDecoder().decode(
+                lines.get(0)
+        );
 
+        encryptedAESKey = Base64.getDecoder().decode(
+                lines.get(1)
+        );
+
+        encryptedMessage = Base64.getDecoder().decode(
+                lines.get(2)
+        );
+
+        receivedMAC = Base64.getDecoder().decode(
+                lines.get(3)
+        );
+
+        return true;
     }
 
+    // Decrypt the AES key using the receiver's RSA private key
+    public void decryptAESKey() throws Exception {
+        System.out.println(
+                "Decrypting the AES Key..."
+        );
+
+        decryptedAESKey = Encryption.decryptRSA(
+                encryptedAESKey,
+                privateKey
+        );
+    }
+
+    // Verify the MAC
+    public boolean authenticate() throws Exception {
+        System.out.println(
+                "Authenticating message..."
+        );
+
+        byte[] calculatedMAC =
+                Encryption.generateHMAC(
+                        iv,
+                        encryptedAESKey,
+                        encryptedMessage,
+                        decryptedAESKey
+                );
+
+        boolean valid = MessageDigest.isEqual(
+                receivedMAC,
+                calculatedMAC
+        );
+
+        if (valid) {
+            System.out.println(
+                    "Message authenticated."
+            );
+        } else {
+            System.out.println(
+                    "Authentication failed."
+            );
+        }
+
+        return valid;
+    }
+
+    // Decrypt and save the message
+    public void decryptMessage() throws Exception {
+        System.out.println(
+                "Decrypting the message..."
+        );
+
+        decryptedMessage = Encryption.decryptAES(
+                encryptedMessage,
+                decryptedAESKey,
+                iv
+        );
+
+        Files.writeString(
+                Path.of("received_message.txt"),
+                decryptedMessage
+        );
+    }
+
+    // Complete receiver process
+    public void receive() throws Exception {
+        getPrivateKey();
+
+        if (getTransmittedData()) {
+            decryptAESKey();
+
+            if (authenticate()) {
+                decryptMessage();
+
+                System.out.println(
+                        "Message was authenticated and decrypted!"
+                );
+            } else {
+                System.out.println(
+                        "Message was not authenticated."
+                );
+            }
+        } else {
+            System.out.println(
+                    "Transmitted data could not be read."
+            );
+        }
+    }
 }
