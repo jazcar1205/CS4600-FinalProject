@@ -7,6 +7,7 @@ public class Main {
     public static void main(String[] args)
             throws Exception {
 
+	// Create the sender and receiver objects
         Sender sender = new Sender();
         Receiver receiver = new Receiver();
 
@@ -17,6 +18,7 @@ public class Main {
         sender.getRSAKeyPair();
         receiver.getRSAKeyPair();
 
+	// Requirements 2-4: encrypt message and AES key, generate HMAC, and write packet
         System.out.println(
                 "Sender Starting!"
         );
@@ -29,7 +31,7 @@ public class Main {
 
         System.out.println("__________________________________________________________________________" );
 
-        // Section below is commented out; When comments removed, code will alter the transmitted message; Providing a Failed HMAC case
+        // Section below is commented out, but when comments removed, code will alter the transmitted message w/ a Failed HMAC case
         /*
         System.out.println("Simulating message tampering...");
         List<String> lines = Files.readAllLines(Path.of("Transmitted_Data"));
@@ -48,6 +50,7 @@ public class Main {
         System.out.println( "__________________________________________________________________________" );
         */
 
+	// Requirement 5: recover AES key, verify HMAC, and decrypt if valid
         System.out.println(
                 "Receiver's Turn!"
         );
