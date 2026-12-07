@@ -23,7 +23,7 @@ public class Receiver {
     private SecretKey decryptedAESKey;
     private String decryptedMessage;
 
-    // Generate and save the receiver's RSA key pair
+    // Generate and save the receiver's RSA key pair - Requirement 1
     public void getRSAKeyPair() throws Exception {
         System.out.println(
                 "First creating Receiver's key pair..."
@@ -53,7 +53,7 @@ public class Receiver {
         );
     }
 
-    // Read the receiver's private RSA key
+    // Read the receiver's private RSA key - Requirement 1
     public void getPrivateKey() throws Exception {
         System.out.println(
                 "Getting Receiver's Private Key..."
@@ -75,7 +75,7 @@ public class Receiver {
         );
     }
 
-    // Read and separate the transmitted data
+    // Read and separate the transmitted data - Requirement 5
     public boolean getTransmittedData() throws Exception {
         System.out.println(
                 "Reading Transmitted_Data..."
@@ -108,7 +108,7 @@ public class Receiver {
         return true;
     }
 
-    // Decrypt the AES key using the receiver's RSA private key
+    // Decrypt the AES key using the receiver's RSA private key - Requirement 5
     public void decryptAESKey() throws Exception {
         System.out.println(
                 "Decrypting the AES Key..."
@@ -120,7 +120,7 @@ public class Receiver {
         );
     }
 
-    // Verify the MAC
+    // Verify the MAC - Requirement 5
     public boolean authenticate() throws Exception {
         System.out.println(
                 "Authenticating message..."
@@ -152,7 +152,7 @@ public class Receiver {
         return valid;
     }
 
-    // Decrypt and save the message
+    // Decrypt and save the message - Requirement 5
     public void decryptMessage() throws Exception {
         System.out.println(
                 "Decrypting the message..."
@@ -167,6 +167,10 @@ public class Receiver {
         Files.writeString(
                 Path.of("received_message.txt"),
                 decryptedMessage
+        );
+
+        System.out.println(
+                "Decrypted Message Obtained: " + decryptedMessage
         );
     }
 

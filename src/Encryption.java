@@ -37,7 +37,7 @@ public class Encryption {
         return cipher.wrap(aesKey);
     }
 
-    // Decrypt the AES key using the receiver's RSA private key
+    // Decrypt the AES key using the receiver's RSA private key - Requirement 5
     public static SecretKey decryptRSA(
             byte[] encryptedKey,
             PrivateKey privateKey) throws Exception {
@@ -57,14 +57,14 @@ public class Encryption {
         return (SecretKey) unwrappedKey;
     }
 
-    // Generate a 256-bit AES key
+    // Generate a 256-bit AES key - Requirement 3
     public static SecretKey generateAESKey() throws Exception {
         KeyGenerator keyGen = KeyGenerator.getInstance("AES");
         keyGen.init(256);
         return keyGen.generateKey();
     }
 
-    // Encrypt the message using AES-256-CBC
+    // Encrypt the message using AES-256-CBC - Requirement 2
     public static byte[] encryptAES(
             String message,
             SecretKey aesKey,
@@ -90,7 +90,7 @@ public class Encryption {
         );
     }
 
-    // Decrypt the message using AES-256-CBC
+    // Decrypt the message using AES-256-CBC - Requirement 5
     public static String decryptAES(
             byte[] encryptedMessage,
             SecretKey aesKey,
@@ -116,7 +116,7 @@ public class Encryption {
         );
     }
 
-    // Create an HMAC-SHA-256 over the transmitted data
+    // Create an HMAC-SHA-256 over the transmitted data - Requirement 4
     public static byte[] generateHMAC(
             byte[] iv,
             byte[] encryptedKey,

@@ -25,7 +25,7 @@ public class Sender {
 
     private byte[] iv = new byte[16];
 
-    // Generate and save the sender's RSA key pair
+    // Generate and save the sender's RSA key pair - Requirement One
     public void getRSAKeyPair() throws Exception {
         System.out.println(
                 "First creating Sender's key pair..."
@@ -54,7 +54,7 @@ public class Sender {
         );
     }
 
-    // Read the receiver's public RSA key
+    // Read the receiver's public RSA key - Requirement One
     public void getPublicKey() throws Exception {
         System.out.println(
                 "Getting Receiver's Public Key..."
@@ -76,7 +76,7 @@ public class Sender {
         );
     }
 
-    // Read the plaintext message from message.txt
+    // Read the plaintext message from message.txt - Requirement 2
     public void getMessage() throws Exception {
         System.out.println(
                 "Getting Message..."
@@ -91,7 +91,7 @@ public class Sender {
         );
     }
 
-    // Generate the AES encryption key
+    // Generate the AES encryption key - Requirement 3
     public void getAESKey() throws Exception {
         System.out.println(
                 "Generating AES Key..."
@@ -100,7 +100,7 @@ public class Sender {
         aesKey = Encryption.generateAESKey();
     }
 
-    // Encrypt the message using AES
+    // Encrypt the message using AES - Requirement Two
     public void encryptMessage() throws Exception {
         System.out.println(
                 "Encrypting Message..."
@@ -111,9 +111,10 @@ public class Sender {
                 aesKey,
                 iv
         );
+
     }
 
-    // Encrypt the AES key using the receiver's RSA public key
+    // Encrypt the AES key using the receiver's RSA public key - Requirement 3
     public void encryptAESKey() throws Exception {
         System.out.println(
                 "Encrypting AES Key..."
@@ -125,7 +126,7 @@ public class Sender {
         );
     }
 
-    // Generate the MAC
+    // Generate the MAC - Requirement 4
     public void genMAC() throws Exception {
         System.out.println(
                 "Generating MAC..."
